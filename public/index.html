@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Twelio ViralAI - Content & Virality Analyzer</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="dark-theme">
+
+  <!-- Layout Wrapper -->
+  <div class="app-container">
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <img src="logo.png" alt="Logo" class="brand-logo-img">
+        </div>
+        <span class="brand-name">Twelio<span class="accent-text">ViralAI</span></span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-target="analyzer-view">
+          <i data-lucide="gauge"></i>
+          <span>Content Analyzer</span>
+        </a>
+        <a href="#" class="nav-item" data-target="feed-view" style="padding:10px;">
+          <i data-lucide="twitter"></i>
+          <span>X Feed Insights</span>
+        </a>
+        <a href="#" class="nav-item" data-target="settings-view">
+          <i data-lucide="settings"></i>
+          <span>API Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="api-status-badge is-fallback" id="api-status-indicator">
+          <span class="status-dot"></span>
+          <span class="status-label">Local Heuristic Mode</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+      <!-- Top Navbar (Responsive Mobile Header) -->
+      <header class="top-navbar">
+        <div class="mobile-toggle" id="mobile-sidebar-toggle">
+          <i data-lucide="menu"></i>
+        </div>
+        <div class="header-title">
+          <h1 id="page-title">Content Analyzer</h1>
+          <p class="subtitle" id="page-subtitle">Verify virality potential and check AI generation of your posts.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-outline btn-settings" id="btn-quick-settings">
+            <i data-lucide="key-round"></i>
+            <span class="hide-mobile">Keys</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- View: Content Analyzer -->
+      <section class="content-view active" id="analyzer-view">
+        <div class="analyzer-grid">
+
+          <!-- Input Card (Left Column) -->
+          <div class="card input-card">
+            <div class="card-header">
+              <div class="header-left">
+                <i data-lucide="edit-3" class="card-header-icon"></i>
+                <h3>Draft Content</h3>
+              </div>
+              <div class="text-limit-indicator" id="char-counter">0 / 280</div>
+            </div>
+
+            <div class="card-body">
+              <div class="preset-buttons">
+                <button class="preset-btn active" data-type="tweet" data-limit="280">Tweet</button>
+                <button class="preset-btn" data-type="thread" data-limit="500">Thread Hook</button>
+                <button class="preset-btn" data-type="linkedin" data-limit="3000">LinkedIn</button>
+                <button class="preset-btn" data-type="custom" data-limit="5000">Long Text</button>
+              </div>
+
+              <div class="textarea-wrapper">
+                <textarea id="content-input" placeholder="Paste your draft or tweet here..."></textarea>
+                <div class="textarea-actions">
+                  <button class="icon-btn" id="btn-paste-content" title="Paste clipboard">
+                    <i data-lucide="clipboard"></i>
+                  </button>
+                  <button class="icon-btn" id="btn-clear-content" title="Clear text">
+                    <i data-lucide="trash-2"></i>
+                  </button>
+                </div>
+              </div>
+
+              <button class="btn btn-primary btn-block" id="btn-analyze">
+                <i data-lucide="sparkles"></i>
+                <span>Analyze Content</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Tips Panel -->
+          <div class="card tips-card">
+            <div class="card-header">
+              <i data-lucide="lightbulb" class="card-header-icon yellow-text"></i>
+              <h3>Viral Formatting Guide</h3>
+            </div>
+            <div class="card-body scrollable">
+              <div class="tip-item">
+                <span class="tip-number">1</span>
+                <div>
+                  <h4>The Hook is Everything</h4>
+                  <p>Start with a punchy opening. State a strong opinion, ask a question, or share an eye-opening
+                    metric.</p>
+                </div>
+              </div>
+              <div class="tip-item">
+                <span class="tip-number">2</span>
+                <div>
+                  <h4>Use Clean Structure</h4>
+                  <p>Break up large walls of text. Use bullet points and single-sentence paragraphs to maximize
+                    readability.</p>
+                </div>
+              </div>
+              <div class="tip-item">
+                <span class="tip-number">3</span>
+                <div>
+                  <h4>Emotional Resonance</h4>
+                  <p>Content that triggers positive engagement, curiosity, or educational value performs 4x better than
+                    average.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Analysis Loader State Card -->
+          <div class="card loading-card full-width hidden" id="analysis-loading-state">
+            <div class="card-body flex-center flex-column" style="padding: 60px 24px;">
+              <div class="spinner"></div>
+              <h4 class="mt-20" style="font-family: var(--font-display); font-size: 18px; font-weight: 600;">Analyzing
+                Content</h4>
+              <p class="text-muted mt-10" style="font-size: 14px; text-align: center;">Running AI classifiers and
+                evaluating virality hooks...</p>
+            </div>
+          </div>
+
+          <!-- Results Section (Initially empty/placeholder, revealed on analysis) -->
+          <div class="results-container full-width hidden" id="results-section">
+            <h2 class="section-title"><i data-lucide="bar-chart-3"></i> Analysis Results</h2>
+            <div class="results-grid">
+
+              <!-- Card 1: Virality Score Dial -->
+              <div class="card result-card virality-card">
+                <div class="card-header">
+                  <h3>Virality Potential</h3>
+                  <i data-lucide="flame" class="icon-orange"></i>
+                </div>
+                <div class="card-body flex-center flex-column">
+                  <div class="gauge-wrapper">
+                    <svg viewBox="0 0 100 100" class="gauge">
+                      <circle cx="50" cy="50" r="40" class="gauge-track"></circle>
+                      <circle cx="50" cy="50" r="40" class="gauge-fill" id="virality-fill"></circle>
+                    </svg>
+                    <div class="gauge-percentage" id="virality-percentage">0%</div>
+                  </div>
+                  <h4 class="score-title" id="virality-label">Awaiting Analysis</h4>
+                  <p class="score-desc" id="virality-description">Input text and analyze to generate virality rating.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Card 2: AI vs Human Meter -->
+              <div class="card result-card ai-card">
+                <div class="card-header">
+                  <h3>AI Content Detector</h3>
+                  <i data-lucide="cpu" class="icon-blue"></i>
+                </div>
+                <div class="card-body">
+                  <div class="ai-meter-wrapper">
+                    <div class="meter-labels">
+                      <span class="label-human">Human</span>
+                      <span class="label-ai">AI</span>
+                    </div>
+                    <div class="meter-bar-container">
+                      <div class="meter-bar-fill" id="ai-detector-fill"></div>
+                    </div>
+                    <div class="meter-percentages">
+                      <span id="pct-human">100%</span>
+                      <span id="pct-ai">0%</span>
+                    </div>
+                  </div>
+
+                  <div class="detector-status-box" id="ai-detector-box">
+                    <i data-lucide="shield-check" class="status-icon" id="ai-status-icon"></i>
+                    <div>
+                      <h4 id="ai-headline">Awaiting Text</h4>
+                      <p id="ai-subline">We will check for typical AI patterns and styles.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 3: Metrics Breakdown -->
+              <div class="card result-card metrics-card">
+                <div class="card-header">
+                  <h3>Content Metrics</h3>
+                  <i data-lucide="sliders" class="icon-purple"></i>
+                </div>
+                <div class="card-body">
+
+                  <!-- Metric 1: Hook Strength -->
+                  <div class="metric-progress-item">
+                    <div class="metric-meta">
+                      <span>Hook Quality</span>
+                      <span id="metric-val-hook">0/100</span>
+                    </div>
+                    <div class="progress-bar-track">
+                      <div class="progress-bar-fill" id="bar-hook" style="width: 0%"></div>
+                    </div>
+                  </div>
+
+                  <!-- Metric 2: Readability -->
+                  <div class="metric-progress-item">
+                    <div class="metric-meta">
+                      <span>Readability Index</span>
+                      <span id="metric-val-readability">Easy</span>
+                    </div>
+                    <div class="progress-bar-track">
+                      <div class="progress-bar-fill" id="bar-readability" style="width: 0%"></div>
+                    </div>
+                  </div>
+
+                  <!-- Metric 3: Sentiment Profile -->
+                  <div class="metric-progress-item">
+                    <div class="metric-meta">
+                      <span>Emotional Engagement</span>
+                      <span id="metric-val-sentiment">Neutral</span>
+                    </div>
+                    <div class="progress-bar-track">
+                      <div class="progress-bar-fill" id="bar-sentiment" style="width: 0%"></div>
+                    </div>
+                  </div>
+
+                  <!-- Metric 4: Density & Format -->
+                  <div class="metric-progress-item">
+                    <div class="metric-meta">
+                      <span>Formatting & Spacing</span>
+                      <span id="metric-val-format">Standard</span>
+                    </div>
+                    <div class="progress-bar-track">
+                      <div class="progress-bar-fill" id="bar-format" style="width: 0%"></div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Card 4: Actionable Recommendations -->
+              <div class="card result-card suggestions-card full-width">
+                <div class="card-header">
+                  <div class="flex-align-center gap-10">
+                    <i data-lucide="wrench" class="icon-green"></i>
+                    <h3>AI Optimization Recommendations</h3>
+                  </div>
+                  <span class="recommendation-badge" id="recs-count">0 items</span>
+                </div>
+                <div class="card-body">
+                  <ul class="suggestions-list" id="suggestions-list">
+                    <!-- Dynamic updates -->
+                    <li class="empty-state-text">No recommendations generated yet.</li>
+                  </ul>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- View: X Feed Insights -->
+      <section class="content-view" id="feed-view">
+        <div class="feed-grid">
+
+          <div class="card username-input-card full-width">
+            <div class="card-body">
+              <h2 class="view-header-title">X Account Virality Analytics</h2>
+              <p class="view-header-desc">Enter an X (Twitter) handle to fetch recent tweets and analyze their virality
+                performance.</p>
+
+              <div class="search-form-row">
+                <div class="input-icon-wrapper no-icon">
+                  <input type="text" id="x-username-input" placeholder="@elonmusk" value="">
+                </div>
+                <button class="btn btn-primary btn-sm" id="btn-fetch-feed">
+                  <i data-lucide="search"></i>
+                  <span>Search</span>
+                </button>
+              </div>
+              <div class="api-notice" id="feed-api-notice">
+                <i data-lucide="info" class="inline-icon"></i>
+                <span>Currently using <strong>Simulated Mode</strong>. To connect to the live X API, configure a Bearer
+                  Token in API Settings.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Account Summary (Only visible if feed loaded) -->
+          <div class="card account-summary-card full-width hidden" id="account-summary">
+            <div class="card-body flex-row justify-between align-center wrap-gap">
+              <div class="user-profile-header">
+                <div class="user-avatar-wrapper">
+                  <img id="user-avatar-image" src="" alt="Avatar" class="user-avatar-img hidden"
+                    onerror="this.style.display='none'; document.getElementById('user-avatar-initials').style.display='flex';">
+                  <div class="avatar-placeholder" id="user-avatar-initials">UN</div>
+                </div>
+                <div>
+                  <h3 id="user-display-name">Username</h3>
+                  <p class="subtitle" id="user-handle">@username</p>
+                </div>
+              </div>
+
+              <div class="metrics-row align-center">
+                <div class="stat-box">
+                  <span class="stat-num" id="stat-avg-likes">0</span>
+                  <span class="stat-lbl">Avg Likes</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-num" id="stat-avg-rt">0</span>
+                  <span class="stat-lbl">Avg Retweets</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-num" id="stat-viral-rate">0%</span>
+                  <span class="stat-lbl">Virality Rate</span>
+                </div>
+                <button class="btn btn-outline btn-sm" id="btn-review-account" style="margin-left: 12px;">
+                  <i data-lucide="award"></i>
+                  <span>Review Account</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Account Review Summary Card (Initially hidden) -->
+          <div class="card review-summary-card full-width hidden" id="account-review-card" style="margin-top: 24px;">
+            <div class="card-header">
+              <div class="flex-align-center gap-10">
+                <i data-lucide="shield-alert" class="icon-purple"></i>
+                <h3>AI Account Review & Strategy</h3>
+              </div>
+              <button class="modal-close" id="btn-close-review"><i data-lucide="x"></i></button>
+            </div>
+            <div class="card-body">
+              <div class="review-grid">
+                <div class="review-block">
+                  <h4 class="review-block-title"><i data-lucide="compass" class="icon-cyan"></i> Recommended Niche Focus
+                  </h4>
+                  <p id="review-niche-text" class="review-block-content">Analyzing content themes...</p>
+                </div>
+                <div class="review-block">
+                  <h4 class="review-block-title"><i data-lucide="trending-up" class="icon-orange"></i> Viral Content
+                    Strategies</h4>
+                  <p id="review-viral-text" class="review-block-content">Evaluating engagement metrics...</p>
+                </div>
+              </div>
+              <div class="review-footer-note mt-20">
+                <i data-lucide="sparkles" class="icon-purple inline-icon"
+                  style="width: 14px; height: 14px; vertical-align: middle;"></i>
+                <span style="font-size: 12px; color: var(--text-muted); margin-left: 6px;">Suggestions generated
+                  dynamically by analyzing engagement weight and keyword metrics on recent posts.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feed List (Only visible if feed loaded) -->
+          <div class="tweets-container full-width hidden" id="tweets-container">
+            <h3 class="container-title"><i data-lucide="align-left"></i> Analyzed Tweets</h3>
+            <div class="tweets-list" id="tweets-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- View: API Settings -->
+      <section class="content-view" id="settings-view">
+        <div class="settings-grid">
+
+          <div class="card settings-card max-width-600">
+            <div class="card-header">
+              <i data-lucide="shield-alert" class="card-header-icon icon-purple"></i>
+              <h3>API Connection Setup</h3>
+            </div>
+
+            <div class="card-body">
+              <p class="settings-explanation">
+                To enable advanced machine learning analysis (accurate ChatGPT detection, sentiment scoring, and live X
+                feeds), configure your developer access tokens below.
+              </p>
+
+              <form id="settings-form" class="settings-form">
+
+                <div class="form-group">
+                  <label for="input-hf-token">
+                    <span>Hugging Face Access Token</span>
+                    <a href="https://huggingface.co/settings/tokens" target="_blank" class="label-link">Get Token <i
+                        data-lucide="external-link"></i></a>
+                  </label>
+                  <div class="input-password-wrapper">
+                    <input type="password" id="input-hf-token" placeholder="hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+                    <button type="button" class="btn-toggle-password" data-target="input-hf-token">
+                      <i data-lucide="eye"></i>
+                    </button>
+                  </div>
+                  <span class="field-hint">Required for neural network classification of AI-generated text and
+                    positive/negative sentiment analysis. Free tier compatible.</span>
+                </div>
+
+                <div class="form-group">
+                  <label for="input-x-token">
+                    <span>X (Twitter) Developer Bearer Token</span>
+                    <a href="https://developer.x.com/" target="_blank" class="label-link">Get Token <i
+                        data-lucide="external-link"></i></a>
+                  </label>
+                  <div class="input-password-wrapper">
+                    <input type="password" id="input-x-token" placeholder="AAAAAAAAAAAAAAAAAAAAA...">
+                    <button type="button" class="btn-toggle-password" data-target="input-x-token">
+                      <i data-lucide="eye"></i>
+                    </button>
+                  </div>
+                  <span class="field-hint">Required to fetch live Twitter feed statistics. If blank, the dashboard
+                    automatically simulates X feed metrics.</span>
+                </div>
+
+                <div class="form-actions" style="display: flex; gap: 12px; flex-wrap: wrap;">
+                  <button type="submit" class="btn btn-primary" id="btn-save-settings">
+                    <i data-lucide="check-circle-2"></i>
+                    <span>Save API Settings</span>
+                  </button>
+                  <button type="button" class="btn btn-danger" id="btn-delete-settings">
+                    <i data-lucide="trash-2"></i>
+                    <span>Delete API Keys</span>
+                  </button>
+                </div>
+
+              </form>
+            </div>
+          </div>
+
+          <!-- Settings Sidebar Card -->
+          <div class="card settings-info-card max-width-400">
+            <div class="card-header">
+              <i data-lucide="info" class="card-header-icon icon-blue"></i>
+              <h3>Security & Privacy</h3>
+            </div>
+            <div class="card-body">
+              <div class="privacy-note">
+                <i data-lucide="lock" class="lock-icon"></i>
+                <p><strong>Your tokens are safe.</strong> They are stored strictly in your browser's local storage session. No external third-party dashboard or server-side persistent files receive or log your private credentials.
+                </p>
+              </div>
+              <div class="privacy-note mt-20">
+                <i data-lucide="alert-circle" class="lock-icon"></i>
+                <p>The keys will be automatically stored securely inside your browser's session storage and passed only during operations in HTTP request headers.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- Settings Quick Overlay Modal -->
+  <div class="modal-overlay" id="quick-settings-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Quick Key Setup</h3>
+        <button class="modal-close" id="btn-close-modal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-subtitle">Paste API keys to instantly activate high-fidelity AI detection models.</p>
+
+        <div class="form-group">
+          <label>Hugging Face Token</label>
+          <input type="password" id="modal-hf-token" placeholder="hf_...">
+        </div>
+
+        <div class="form-group">
+          <label>X (Twitter) Bearer Token</label>
+          <input type="password" id="modal-x-token" placeholder="Bearer Token...">
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+          <button class="btn btn-primary" style="flex: 1;" id="btn-save-modal-settings">
+            Save Settings
+          </button>
+          <button class="btn btn-danger" style="flex: 1;" id="btn-delete-modal-settings">
+            Delete Keys
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop Overlay -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Script initialization -->
+  <script src="app.js"></script>
+</body>
+
+</html>
